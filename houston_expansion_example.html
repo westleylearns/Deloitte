@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Houston Branch Expansion Opportunities</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📍</text></svg>">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1a2230;--muted:#64708a;--line:#e2e6ee;--accent:#0f6e56;--hub:#c2410c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141c;--card:#18202c;--text:#e8ecf3;--muted:#92a0ba;--line:#2a3445;--accent:#3ecfa3;--hub:#fb923c}}
+:root[data-theme="dark"]{--bg:#0f141c;--card:#18202c;--text:#e8ecf3;--muted:#92a0ba;--line:#2a3445;--accent:#3ecfa3;--hub:#fb923c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:13px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:14px}
+.kpi b{display:block;font-size:22px;color:var(--accent)}.kpi span{font-size:12px;color:var(--muted)}
+.sl{display:grid;grid-template-columns:130px 1fr 36px;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+.sl input{width:100%;accent-color:var(--accent)}
+.cv{position:relative;height:340px}
+svg{width:100%;height:auto;display:block}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+#story p{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:5px 6px;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}.mx{display:flex;width:90px;height:8px;border-radius:4px;overflow:hidden;background:var(--line)}.mx i{display:block}.pill{color:#fff;font-size:11px;padding:1px 8px;border-radius:99px}
+#plan td{vertical-align:top;min-width:120px}select{font:inherit;font-size:13px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+.card ul{margin:6px 0 0;padding-left:18px;font-size:13px}.card li{margin:4px 0}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--muted)}
+ol{margin:6px 0 0;padding-left:18px;font-size:13px}
+</style></head><body><main>
+<h1>Signals for FSI: Branch Expansion Opportunity Finder</h1>
+<p class="sub">Proof of concept for a regional wealth-advisory client · Hub: Cypress branch · Goal: expand into more affluent communities · <span class="tag">Synthetic demo data</span></p>
+
+<div id="exec" class="card" style="margin-bottom:14px"></div>
+<div class="kpis" id="kpis"></div>
+
+<div class="grid">
+ <div class="card"><h2>Opportunity map (bubble size = score)</h2><div id="map"></div>
+  <p class="note">Simplified vector basemap of major freeways, loops and water (approximate). Orange square = Cypress branch. Fill color = competitive saturation; outlined market = top score.</p></div>
+ <div class="card"><h2>Tune the model</h2><div id="sliders"></div>
+  <p class="note">Weights auto-normalize. Move a slider and every chart, ranking and insight recomputes, the way a client workshop would use it.</p>
+  <div id="story" style="margin-top:12px"></div></div>
+</div>
+
+<div class="grid" style="margin-top:14px">
+ <div class="card"><h2>Ranked opportunity score</h2><div class="cv"><canvas id="bar"></canvas></div></div>
+ <div class="card"><h2>Affluence vs. competition</h2><div class="cv"><canvas id="bub"></canvas></div>
+  <p class="note">Upper-left = wealthy and under-served. Bubble size = households.</p></div>
+</div>
+
+<div class="grid" style="margin-top:14px">
+ <div class="card"><h2>Opportunity vs. saturation</h2><div class="cv"><canvas id="quad"></canvas></div><p class="note">Right = more affluent. Top = more crowded. Lower-right is the sweet spot: affluent and under-served.</p></div>
+ <div class="card"><h2>Competitive landscape</h2><div id="tbl" style="overflow-x:auto"></div></div>
+</div>
+<h2 style="margin:22px 0 10px;font-size:17px">Marketing plan: transaction-based household segments</h2>
+<div class="grid">
+ <div class="card"><h2>Segment spend profiles (k-means, k=5)</h2><div class="cv"><canvas id="rad"></canvas></div><p class="note">Share of wallet by category, from 3,300 synthetic households. Each shape is a cluster average. Clustering starts from prior segment definitions so labels stay stable.</p></div>
+ <div class="card"><h2>Segment mix by market</h2><div class="cv"><canvas id="mix"></canvas></div><p class="note">Markets ranked by opportunity score, top to bottom.</p></div>
+</div>
+<div class="card" style="margin-top:14px"><h2>Go-to-market plan for <select id="mk" aria-label="Market"></select></h2><div id="plan" style="overflow-x:auto"></div></div>
+<div class="grid" style="margin-top:14px">
+ <div class="card"><h2>Data and compliance guardrails</h2><ul>
+  <li>Transaction data is aggregated, consented and de-identified</li>
+  <li>Household matching runs in a clean room; no client-level data leaves the client</li>
+  <li>No inference of protected classes; offers exclude restricted attributes</li>
+  <li>Compliance reviews all creative before launch</li></ul></div>
+ <div class="card"><h2>Test and measure</h2><ul>
+  <li>Geo split test against matched control markets</li>
+  <li>Primary KPI: cost per qualified consultation</li>
+  <li>Secondary: consult-to-account rate and assets per new household</li>
+  <li>Weekly readout; after week 4, shift budget to winning segments</li></ul></div>
+</div>
+<h2 style="margin:22px 0 10px;font-size:17px">Delivery plan: from demo to deployment</h2>
+<div class="grid">
+ <div class="card"><h2>8-week POC scope</h2><ul>
+  <li><b>Weeks 1–2:</b> ingest and validate first- and third-party data</li>
+  <li><b>Weeks 3–4:</b> calibrate the scoring with advisors and agree on weights</li>
+  <li><b>Weeks 5–6:</b> in-market test in the top two markets, with a matched control</li>
+  <li><b>Weeks 7–8:</b> readout, business case, go/no-go on rollout</li></ul>
+  <p class="note"><b>Success metrics:</b> lift in qualified leads vs. control; model agrees with advisor judgment on 4 of the top 5 markets. <b>Out of scope:</b> real-estate selection, staffing model, compliance sign-off.</p></div>
+ <div class="card"><h2>Data foundation</h2><div style="overflow-x:auto"><table><tr><th>Source</th><th>Type</th><th>Transfer</th><th>Status</th></tr>
+  <tr><td>Branch CRM households</td><td>1st party</td><td>SFTP, nightly</td><td><span class="pill" style="background:#2a9d8f">Ready</span></td></tr>
+  <tr><td>Census ACS demographics</td><td>3rd party</td><td>Bucket-to-bucket</td><td><span class="pill" style="background:#2a9d8f">Ready</span></td></tr>
+  <tr><td>IRS SOI income</td><td>3rd party</td><td>Bucket-to-bucket</td><td><span class="pill" style="background:#2a9d8f">Ready</span></td></tr>
+  <tr><td>Adviser registry (SEC / FINRA)</td><td>3rd party</td><td>Quarterly refresh</td><td><span class="pill" style="background:#e9a23b">In review</span></td></tr>
+  <tr><td>Card transaction spend (aggregated)</td><td>3rd party</td><td>Clean room match</td><td><span class="pill" style="background:#e9a23b">Legal pending</span></td></tr>
+  <tr><td>Wealth propensity scores</td><td>3rd party</td><td>Clean room match</td><td><span class="pill" style="background:#e9a23b">Legal pending</span></td></tr></table></div>
+  <p class="note">Client-level data stays in the client’s environment; matching runs in a clean room.</p></div>
+ <div class="card"><h2>Feedback to Product</h2><ul>
+  <li><span class="tag">Core</span> Drive-time catchments instead of ZIP-level geography</li>
+  <li><span class="tag">Core</span> Explainable score drivers in the UI</li>
+  <li><span class="tag">Custom</span> Client-specific advisor capacity model</li>
+  <li><span class="tag">Custom</span> CRM export into the client’s martech stack</li></ul>
+  <p class="note">Core items go to the PM backlog; custom items stay time-boxed inside the engagement.</p></div>
+ <div class="card"><h2>Commercial model (illustrative)</h2><table><tr><th>Tier</th><th>Scope</th><th>Model</th></tr>
+  <tr><td>POC</td><td>1 metro, 8 weeks</td><td>Fixed fee</td></tr>
+  <tr><td>Licensed</td><td>Up to 5 metros, annual refresh</td><td>Annual license</td></tr>
+  <tr><td>Enterprise</td><td>National, CRM-integrated, quarterly refresh</td><td>License + usage</td></tr></table>
+  <p class="note">POC fee credits toward the first-year license, which makes it easier for Market Makers to sell.</p></div>
+</div>
+<div class="card" style="margin-top:14px"><h2>How AI was used in this build</h2>
+<ol><li>Framed the business question (where should a Cypress-based advisory team expand?) and translated it into measurable drivers.</li>
+<li>Generated realistic synthetic demographics for 12 Houston-area markets, to be swapped for Census ACS, IRS SOI and FINRA/SEC adviser data in production.</li>
+<li>Built a transparent weighted-scoring model, with min-max normalization, so a business user can challenge the assumptions rather than trust a black box.</li>
+<li>Layered in a competitive-saturation view (adviser offices per 10k households, split by wirehouse, independent RIA and bank advisors), so affluence alone doesn’t drive the ranking.</li>
+<li>Clustered synthetic household transaction data with k-means, then mapped each segment to an advisory need, channel and activation.</li>
+<li>Packaged it as a repeatable pattern: the same playbook applies to insurance agency footprints, bank branch networks and credit union field offices.</li>
+<li>Next steps: use an LLM to summarize market profiles, pull in drive-time analysis, and back-test against branch performance.</li></ol></div>
+</main>
+<script>
+const HUB={n:"Cypress (existing)",lat:29.97,lon:-95.69,inc:112,w:62,a:22,c:7,hh:58,mix:[1,3,3]};
+const M=[
+{n:"The Woodlands",lat:30.17,lon:-95.46,inc:128,w:78,a:27,c:14,hh:42,mix:[5,6,3]},
+{n:"Katy / Cinco Ranch",lat:29.73,lon:-95.76,inc:135,w:74,a:21,c:9,hh:36,mix:[2,4,3]},
+{n:"Sugar Land",lat:29.62,lon:-95.63,inc:121,w:70,a:26,c:11,hh:48,mix:[4,4,3]},
+{n:"Bellaire / West U",lat:29.71,lon:-95.45,inc:168,w:91,a:29,c:18,hh:24,mix:[6,9,3]},
+{n:"River Oaks / Tanglewood",lat:29.75,lon:-95.43,inc:215,w:97,a:33,c:22,hh:14,mix:[9,10,3]},
+{n:"Memorial / Energy Corridor",lat:29.77,lon:-95.54,inc:176,w:93,a:34,c:12,hh:30,mix:[3,6,3]},
+{n:"Kingwood",lat:30.05,lon:-95.22,inc:118,w:66,a:31,c:7,hh:28,mix:[1,3,3]},
+{n:"Pearland",lat:29.56,lon:-95.29,inc:114,w:58,a:23,c:5,hh:44,mix:[0,2,3]},
+{n:"Tomball",lat:30.10,lon:-95.62,inc:104,w:51,a:24,c:7,hh:26,mix:[1,2,4]},
+{n:"Spring",lat:30.08,lon:-95.42,inc:88,w:42,a:20,c:8,hh:40,mix:[1,2,5]},
+{n:"Clear Lake / Seabrook",lat:29.55,lon:-95.09,inc:108,w:55,a:27,c:7,hh:30,mix:[1,3,3]}];
+const km=(a,b)=>{const r=Math.PI/180,x=(b.lon-a.lon)*r*Math.cos((a.lat+b.lat)*r/2),y=(b.lat-a.lat)*r;return Math.hypot(x,y)*3959};
+const tier=cd=>cd>=6?"High":cd>=3?"Medium":"Low";
+const TC={High:"#d1495b",Medium:"#e9a23b",Low:"#2a9d8f"};
+const CL={"The Woodlands":96,"Katy / Cinco Ranch":142,"Sugar Land":58,"Bellaire / West U":31,"River Oaks / Tanglewood":22,"Memorial / Energy Corridor":118,"Kingwood":47,"Pearland":29,"Tomball":84,"Spring":63,"Clear Lake / Seabrook":19};
+M.forEach(m=>{m.d=km(HUB,m);m.cd=m.c/m.hh*10;m.t=tier(m.cd);m.hpo=Math.round(m.hh*1000/m.c);m.cl=CL[m.n]});
+const F=[["Median income","inc",.25],["Wealth density","w",.30],["Pre-retiree share (55+)","a",.15],["Low competition density","cd",.20],["Distance from hub","d",.10]];
+const W={};F.forEach(f=>W[f[1]]=f[2]);
+const rng=k=>{const v=M.map(m=>m[k]),lo=Math.min(...v),hi=Math.max(...v);return m=>(m[k]-lo)/(hi-lo)};
+const N={};F.forEach(f=>N[f[1]]=rng(f[1]));
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const ROADS=[["I-10",[[29.77,-95.38],[29.78,-95.50],[29.785,-95.62],[29.785,-95.75],[29.79,-95.9]],2.2,0,[29.79,-95.88]],
+["",[[29.77,-95.38],[29.78,-95.28],[29.78,-95.10],[29.80,-95.0]],2.2,0,null],
+["US-290",[[29.79,-95.41],[29.85,-95.50],[29.90,-95.58],[29.96,-95.68],[30.05,-95.85]],2.2,0,[30.03,-95.84]],
+["I-45",[[29.55,-95.12],[29.65,-95.23],[29.76,-95.36],[29.85,-95.38],[29.96,-95.41],[30.08,-95.43],[30.17,-95.46],[30.3,-95.48]],2.2,0,[30.27,-95.47]],
+["US-59",[[30.15,-95.15],[30.05,-95.22],[29.90,-95.30],[29.78,-95.35],[29.76,-95.37],[29.72,-95.46],[29.65,-95.58],[29.58,-95.68],[29.50,-95.80]],2.2,0,[29.52,-95.78]],
+["TX-288",[[29.72,-95.38],[29.60,-95.40],[29.50,-95.40]],1.8,0,[29.52,-95.39]],
+["TX-249",[[29.90,-95.50],[30.00,-95.58],[30.10,-95.62],[30.20,-95.68]],1.8,0,[30.2,-95.66]],
+["Grand Pkwy",[[29.55,-95.74],[29.73,-95.77],[29.88,-95.74],[30.0,-95.70],[30.07,-95.64],[30.14,-95.56]],1.4,1,[29.57,-95.72]],
+["Beltway 8",[[29.97,-95.42],[29.97,-95.30],[29.90,-95.22],[29.78,-95.20],[29.67,-95.21],[29.60,-95.28],[29.60,-95.42],[29.64,-95.52],[29.75,-95.56],[29.87,-95.56],[29.95,-95.52],[29.97,-95.42]],1.4,1,[29.605,-95.35]],
+["I-610",[[29.835,-95.42],[29.83,-95.35],[29.80,-95.30],[29.74,-95.29],[29.70,-95.32],[29.69,-95.40],[29.72,-95.46],[29.78,-95.465],[29.82,-95.46],[29.835,-95.42]],1.8,0,[29.845,-95.40]]];
+const WATER=[[[30.04,-95.17],[30.02,-95.11],[29.95,-95.10],[29.92,-95.14],[29.97,-95.17],[30.01,-95.19]],
+[[29.75,-95.0],[29.70,-95.03],[29.62,-95.05],[29.55,-95.04],[29.50,-95.04],[29.50,-95.0]]];
+const CATS=["Dining","Sports & rec","Kids & family","Travel","Home & garden","Health","Luxury retail"];
+const SEG=[
+{n:"Family Builders",col:"#2a9d8f",v:.5,c:[.20,.14,.30,.05,.14,.10,.07],sig:"Kids merchandise, youth sports, groceries",need:"529 plans, life insurance, first investment account",ch:"Social ads, school and youth-league sponsorships",msg:"“Fund their future” family financial checkup"},
+{n:"Pre-Retiree Planners",col:"#e9a23b",v:.9,c:[.14,.06,.04,.18,.22,.28,.08],sig:"Healthcare, home improvement, travel",need:"Retirement income plan, Roth conversion, Medicare timing",ch:"Direct mail, local seminars",msg:"Retirement readiness workshop at a community venue"},
+{n:"Affluent Travelers",col:"#8d5fd3",v:1,c:[.20,.05,.02,.28,.10,.10,.25],sig:"Luxury retail, travel, fine dining",need:"Estate and trust planning, tax strategy, concentrated holdings",ch:"Private events, client referrals, concierge outreach",msg:"Invitation-only dinner with a tax and estate speaker"},
+{n:"Sports & Social",col:"#d1495b",v:.35,c:[.28,.30,.12,.08,.08,.08,.06],sig:"Sports tickets and gear, restaurants and bars",need:"Starter investing, cash management",ch:"Team and venue sponsorships, streaming ads",msg:"Watch-party activation with a money-basics booth"},
+{n:"Career Professionals",col:"#4f7cac",v:.7,c:[.30,.08,.03,.18,.05,.20,.16],sig:"Dining, fitness, business travel",need:"Equity compensation, tax-efficient investing, home buying",ch:"LinkedIn, employer lunch-and-learns",msg:"Workshop on equity pay and taxes for local employers"}];
+function rnd(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rr=rnd(42),gauss=()=>Math.sqrt(-2*Math.log(rr()+1e-9))*Math.cos(6.2832*rr());
+const HHS=[];
+M.forEach(m=>{const raw=[Math.max(.05,.45-m.a*.012),m.a*.012,Math.max(0,(m.inc-90)/400),Math.max(.06,.22-(m.inc-100)*.0008),Math.max(.05,.3-m.d*.008)],t=raw.reduce((a,b)=>a+b);
+ for(let i=0;i<300;i++){let u=rr()*t,k=0;while(k<4&&u>raw[k]){u-=raw[k];k++}
+  const v=SEG[k].c.map(x=>Math.max(0,x+gauss()*.035)),s=v.reduce((a,b)=>a+b);HHS.push({m:m.n,v:v.map(x=>x/s)})}});
+let C=SEG.map(s=>s.c.slice());
+for(let it=0;it<12;it++){const S=C.map(()=>new Array(7).fill(0)),n=C.map(()=>0);
+ HHS.forEach(h=>{let b=0,bd=1e9;C.forEach((c,j)=>{const d=c.reduce((a,x,i)=>a+(x-h.v[i])**2,0);if(d<bd){bd=d;b=j}});h.k=b;n[b]++;h.v.forEach((x,i)=>S[b][i]+=x)});
+ C=C.map((c,j)=>n[j]?S[j].map(x=>x/n[j]):c)}
+const MIX={};M.forEach(m=>{const hs=HHS.filter(h=>h.m===m.n);MIX[m.n]=SEG.map((_,j)=>hs.filter(h=>h.k===j).length/hs.length)});
+let rad,mixc;
+function renderSeg(grid,mut,ink){
+ const R=[...M].sort((a,b)=>b.s-a.s),sel=document.getElementById("mk");
+ if(!sel.options.length){sel.innerHTML=M.map(m=>`<option>${m.n}</option>`).join("");sel.value=R[0].n}
+ sel.onchange=render;
+ rad&&rad.destroy();mixc&&mixc.destroy();
+ rad=new Chart(document.getElementById("rad").getContext("2d"),{type:"radar",data:{labels:CATS,datasets:SEG.map((s,j)=>({label:s.n,data:C[j].map(x=>+(x*100).toFixed(1)),borderColor:s.col,backgroundColor:s.col+"22",pointRadius:2}))},options:{maintainAspectRatio:false,scales:{r:{angleLines:{color:grid},grid:{color:grid},pointLabels:{color:ink,font:{size:11}},ticks:{display:false},suggestedMin:0}},plugins:{legend:{position:"bottom",labels:{boxWidth:10}}}}});
+ mixc=new Chart(document.getElementById("mix").getContext("2d"),{type:"bar",data:{labels:R.map(m=>m.n),datasets:SEG.map((s,j)=>({label:s.n,data:R.map(m=>+(MIX[m.n][j]*100).toFixed(0)),backgroundColor:s.col}))},options:{indexAxis:"y",maintainAspectRatio:false,scales:{x:{stacked:true,max:100,grid:{color:grid},title:{display:true,text:"% of households"}},y:{stacked:true,grid:{display:false}}},plugins:{legend:{position:"bottom",labels:{boxWidth:10}}}}});
+ const m=M.find(x=>x.n===sel.value),rows=SEG.map(s=>({s,n:Math.round(MIX[m.n][SEG.indexOf(s)]*m.hh*1000),pr:MIX[m.n][SEG.indexOf(s)]*s.v})).sort((a,b)=>b.pr-a.pr);
+ document.getElementById("plan").innerHTML="<table><tr><th>Priority</th><th>Segment</th><th>Est. households</th><th>Spend signals</th><th>Advisory need</th><th>Channel</th><th>Activation</th></tr>"+rows.map((r,i)=>`<tr><td>${i+1}</td><td><b style="color:${r.s.col}">${r.s.n}</b></td><td>${r.n.toLocaleString()}</td><td>${r.s.sig}</td><td>${r.s.need}</td><td>${r.s.ch}</td><td>${r.s.msg}</td></tr>`).join("")+`</table><p class="note">Priority = segment size × wealth-potential index. For ${m.n}, lead with ${rows[0].s.n}, then ${rows[1].s.n}.</p>`;
+}
+let bar,bub,quad;
+function score(){const t=Object.values(W).reduce((a,b)=>a+b,0)||1;
+ M.forEach(m=>{m.parts={};let s=0;F.forEach(f=>{let n=N[f[1]](m);if(f[1]==="cd")n=1-n;const p=W[f[1]]/t*n*100;m.parts[f[1]]=p;s+=p});m.s=s;m.aff=(.4*N.inc(m)+.4*N.w(m)+.2*N.a(m))*100});
+ return [...M].sort((a,b)=>b.s-a.s)}
+function render(){
+ const R=score(),top=R[0],low=[...M].sort((a,b)=>a.cd-b.cd)[0],rich=[...M].sort((a,b)=>b.aff-a.aff)[0],ink=css("--text"),mut=css("--muted"),grid=css("--line"),acc=css("--accent");
+ const aum=R.slice(0,3).reduce((s,m)=>s+m.hh*1000*m.w*1.8e3*.02,0)/1e9;
+ document.getElementById("kpis").innerHTML=
+ `<div class="card kpi"><b>${top.n}</b><span>Top-ranked market</span></div>
+  <div class="card kpi"><b>${top.s.toFixed(0)}/100</b><span>Opportunity score</span></div>
+  <div class="card kpi"><b>${top.d.toFixed(0)} mi</b><span>From Cypress hub</span></div>
+  <div class="card kpi"><b>$${aum.toFixed(1)}B</b><span>Illustrative reachable assets, top 3 (2% capture)</span></div><div class="card kpi"><b>${low.n}</b><span>Least saturated (${low.cd.toFixed(1)} offices per 10k HH)</span></div>`;
+ const wave2=R.slice(0,5).filter(m=>m!==top).sort((a,b)=>a.cd-b.cd)[0];
+ const crowd=[...M].filter(m=>m.t==="High").sort((a,b)=>b.aff-a.aff)[0];
+ document.getElementById("exec").innerHTML=`<h2>Executive summary</h2><p style="margin:0"><b>Recommendation:</b> pilot a satellite office in <b>${top.n}</b> (score ${top.s.toFixed(0)}/100, ${top.d.toFixed(0)} miles from Cypress). It pairs ${top.aff.toFixed(0)}/100 affluence with ${top.t.toLowerCase()} competitive saturation, and ${top.cl} existing Cypress client households already live there, a warm base for referrals. Sequence <b>${wave2.n}</b> as wave two (${wave2.cd.toFixed(1)} offices per 10k households). ${crowd&&crowd!==top?`Treat <b>${crowd.n}</b> as a partner-or-acquire play rather than a greenfield build: it is affluent (${crowd.aff.toFixed(0)}/100) but crowded at ${crowd.cd.toFixed(1)} offices per 10k.`:""}</p>`;
+ // story
+ const drv=m=>F.map(f=>[f[0],m.parts[f[1]]]).sort((a,b)=>b[1]-a[1])[0][0].toLowerCase();
+ document.getElementById("story").innerHTML="<h2>Auto-generated insight</h2>"+R.slice(0,3).map((m,i)=>
+  `<p><b>${i+1}. ${m.n}</b> scores ${m.s.toFixed(0)}, led by ${drv(m)}. About ${m.d.toFixed(0)} miles from Cypress with ${m.cd.toFixed(1)} adviser offices per 10k households.</p>`).join("")+
+  `<p><b>Competitive read:</b> ${rich.n} has the highest affluence (${rich.aff.toFixed(0)}/100) but ${rich.t.toLowerCase()} saturation: ${rich.cd.toFixed(1)} offices per 10k households, or about ${rich.hpo.toLocaleString()} households per office. ${low.n} is the least contested market at ${low.cd.toFixed(1)}.</p><p class="note">In production, an LLM would turn these figures into a client-ready narrative.</p>`;
+ // map
+ const X=l=>(l+95.9)/.9*560,Y=l=>(30.3-l)/.8*480;
+ const pts=a=>a.map(p=>X(p[1]).toFixed(0)+","+Y(p[0]).toFixed(0)).join(" ");
+ const BASEMAP=`<g aria-hidden="true"><rect x="1" y="1" width="558" height="478" rx="8" fill="${css("--bg")}" fill-opacity=".6"/>`+
+  WATER.map(a=>`<polygon points="${pts(a)}" fill="#5b9bd5" fill-opacity=".3"/>`).join("")+
+  ROADS.map(r=>`<polyline points="${pts(r[1])}" fill="none" stroke="${mut}" stroke-opacity=".5" stroke-width="${r[2]}" ${r[3]?'stroke-dasharray="5 3"':""} stroke-linejoin="round"/>`).join("")+
+  `<g font-size="9" fill="${mut}">`+ROADS.filter(r=>r[4]).map(r=>`<text x="${X(r[4][1])+3}" y="${Y(r[4][0])-3}">${r[0]}</text>`).join("")+`</g></g>`;
+ let s=`<svg viewBox="0 0 560 480" role="img" aria-label="Map of Houston markets"><rect width="560" height="480" rx="8" fill="none" stroke="${grid}"/>${BASEMAP}`;
+ R.forEach(m=>{const r=8+m.s/100*22,sel=m===top;
+  s+=`<line x1="${X(HUB.lon)}" y1="${Y(HUB.lat)}" x2="${X(m.lon)}" y2="${Y(m.lat)}" stroke="${grid}" stroke-dasharray="3 4"/>`;
+  s+=`<circle cx="${X(m.lon)}" cy="${Y(m.lat)}" r="${r}" fill="${TC[m.t]}" fill-opacity="${.3+m.s/150}" stroke="${TC[m.t]}" stroke-width="${sel?3:1}"/>
+  <text x="${X(m.lon)}" y="${Y(m.lat)+r+12}" text-anchor="middle" font-size="11" fill="${ink}" stroke="${css("--card")}" stroke-width="3" paint-order="stroke">${m.n.split(" /")[0]}</text>`});
+ s+=`<rect x="${X(HUB.lon)-8}" y="${Y(HUB.lat)-8}" width="16" height="16" fill="${css("--hub")}"/><text x="${X(HUB.lon)}" y="${Y(HUB.lat)-14}" text-anchor="middle" font-size="12" font-weight="600" fill="${ink}">Cypress hub</text><g font-size="11" fill="${ink}"><circle cx="20" cy="418" r="6" fill="${TC.High}"/><text x="32" y="422">High saturation</text><circle cx="20" cy="438" r="6" fill="${TC.Medium}"/><text x="32" y="442">Medium</text><circle cx="20" cy="458" r="6" fill="${TC.Low}"/><text x="32" y="462">Low</text></g></svg>`;
+ document.getElementById("map").innerHTML=s;
+ // charts
+ Chart.defaults.color=mut;Chart.defaults.font.family="system-ui,sans-serif";
+ bar&&bar.destroy();bub&&bub.destroy();renderExtra(grid,mut,ink);
+ bar=new Chart(bar_c.getContext("2d"),{type:"bar",data:{labels:R.map(m=>m.n),datasets:F.map((f,i)=>({label:f[0],data:R.map(m=>+m.parts[f[1]].toFixed(1)),backgroundColor:["#0f6e56","#2a9d8f","#e9c46a","#f4a261","#8d99ae"][i]}))},
+  options:{indexAxis:"y",maintainAspectRatio:false,scales:{x:{stacked:true,grid:{color:grid},title:{display:true,text:"Score (0–100)"}},y:{stacked:true,grid:{display:false}}},plugins:{legend:{position:"bottom",labels:{boxWidth:10}}}}});
+ bub=new Chart(bub_c.getContext("2d"),{type:"bubble",data:{datasets:[{label:"Markets",data:M.map(m=>({x:m.w,y:m.cd,r:m.hh/3.2,n:m.n})),backgroundColor:acc+"88",borderColor:acc},{label:"Cypress",data:[{x:HUB.w,y:HUB.c/HUB.hh*10,r:HUB.hh/3.2,n:HUB.n}],backgroundColor:css("--hub")+"99",borderColor:css("--hub")}]},
+  options:{maintainAspectRatio:false,scales:{x:{title:{display:true,text:"Wealth density index"},grid:{color:grid}},y:{title:{display:true,text:"Adviser offices per 10k households"},grid:{color:grid}}},
+  plugins:{legend:{position:"bottom",labels:{boxWidth:10}},tooltip:{callbacks:{label:c=>`${c.raw.n}: wealth ${c.raw.x}, ${c.raw.y.toFixed(1)} offices/10k`}}}}});
+}
+const bar_c=document.getElementById("bar"),bub_c=document.getElementById("bub"),quad_c=document.getElementById("quad");
+function renderExtra(grid,mut,ink){
+ quad&&quad.destroy();renderSeg(grid,mut,ink);
+ const lab={id:"lab",afterDatasetsDraw(c){const x=c.ctx;x.save();x.fillStyle=ink;x.font="11px system-ui,sans-serif";x.textAlign="center";c.getDatasetMeta(0).data.forEach((p,i)=>x.fillText(M[i].n.split(" /")[0],p.x,p.y-p.options.radius-4));x.restore()}};
+ quad=new Chart(quad_c.getContext("2d"),{type:"bubble",plugins:[lab],data:{datasets:[{data:M.map(m=>({x:m.aff,y:m.cd,r:m.hh/3.2})),backgroundColor:M.map(m=>TC[m.t]+"aa"),borderColor:M.map(m=>TC[m.t])}]},
+  options:{maintainAspectRatio:false,layout:{padding:{top:14}},scales:{x:{min:0,max:100,title:{display:true,text:"Affluence score (income, wealth, 55+)"},grid:{color:grid}},y:{title:{display:true,text:"Adviser offices per 10k households"},grid:{color:grid}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${M[c.dataIndex].n}: affluence ${c.parsed.x.toFixed(0)}, ${c.parsed.y.toFixed(1)} offices/10k (${M[c.dataIndex].t})`}}}}});
+ document.getElementById("tbl").innerHTML="<table><tr><th>Market</th><th>Offices</th><th>Per 10k HH</th><th>HH / office</th><th>Mix</th><th>Saturation</th></tr>"+[...M].sort((a,b)=>b.cd-a.cd).map(m=>{const bars=["#5b6b8c","#2a9d8f","#e9c46a"].map((c,i)=>`<i style="width:${m.mix[i]/22*100}%;background:${c}"></i>`).join("");return `<tr><td>${m.n}</td><td>${m.c}</td><td>${m.cd.toFixed(1)}</td><td>${m.hpo.toLocaleString()}</td><td><span class="mx">${bars}</span></td><td><span class="pill" style="background:${TC[m.t]}">${m.t}</span></td></tr>`}).join("")+"</table><p class='note'>Mix: wirehouse (slate), independent RIA (teal), bank and credit-union advisors (gold).</p>";
+}
+document.getElementById("sliders").innerHTML=F.map(f=>`<div class="sl"><label for="s_${f[1]}">${f[0]}</label><input id="s_${f[1]}" type="range" min="0" max="100" value="${f[2]*100}"><span id="v_${f[1]}">${f[2]*100}</span></div>`).join("");
+F.forEach(f=>document.getElementById("s_"+f[1]).addEventListener("input",e=>{W[f[1]]=e.target.value/100;document.getElementById("v_"+f[1]).textContent=e.target.value;render()}));
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",render);
+render();
+</script></body></html>
